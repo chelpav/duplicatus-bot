@@ -160,8 +160,13 @@ Caddy сам получит сертификат Let's Encrypt. Для одно�
 
 - `docker compose ps` — какой сервис не `Up`; у `db` должно быть `(healthy)`;
 - логи: `docker compose logs bot-longpolling`, `docker compose logs db`;
-- бот не реагирует на чужие `#тэги` в группе — не выключен Group Privacy
+- бот не видит чужие `#тэги` в группе — не выключен Group Privacy
   (шаг 4 «Установки»);
+- в логах `Bot API недоступен` с самого старта — сервер не достучался до
+  `api.telegram.org`. Часть российских провайдеров блокирует Bot API
+  (приложение Telegram при этом работает — у него свой обход): проверить
+  `curl -m 8 https://api.telegram.org/`; если таймаут — нужен VPS за рубежом
+  либо прокси;
 - бот отвечает текстом, но без стикеров, в логах `Bot API недоступен: sendSticker` —
   устарели идентификаторы стикеров (им пять лет): обновить константы в
   `src/duplicatus/integrations/telegram/stickers.py` или написать разработчику;
