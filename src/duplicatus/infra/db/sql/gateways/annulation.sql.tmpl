@@ -1,0 +1,9 @@
+{# sql/gateways/annulation.sql.tmpl #}
+SELECT
+    m.tag     AS AnnulationRow__tag,
+    m.parcels AS AnnulationRow__parcels
+FROM duplicatus.messages m
+WHERE m.chat_id = {{ chat_id }}
+    AND m.date = {{ on_date }}
+    AND m.tag IN {{ tags | inclause }}
+ORDER BY m.tag, m.inner_id;

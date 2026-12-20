@@ -1,0 +1,105 @@
+# Запуск: локально и на VPS одинаково, через run/*.sh (см. docs/modernization-plan.md §2.1).
+# Профили исключают одновременный запуск webhook и long polling на одном токене бота:
+#   run/run-longpolling.sh -> --profile polling (+scheduler)
+#   run/run-webhook.sh     -> --profile webhook (+ опция --profile webhook-tls для caddy)
+# Порядок старта: db (healthcheck) -> migrate (one-shot) -> режим бота.
+# Данные Postgres — внешний вольюм ./volumes/postgres (бэкап/перенос без пересборки).
+
+name: duplicatus
+
+services:
+  db:
+    image: postgres:19-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-duplicatus}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD не задан в .env}
+      POSTGRES_DB: ${POSTGRES_DB:-duplicatus}
+    # наружу БД не торчит: только с этого хоста, приложения ходят по сети compose.
+    # POSTGRES_HOST_PORT — публикация на хост (5432 может быть занят другой БД).
+    ports:
+      - '127.0.0.1:${POSTGRES_HOST_PORT:-5432}:5432'
+    volumes:
+      # PG 18+: монтируется каталог данных целиком, образ сам кладёт данные
+      # в подкаталог мажорной версии (docker-library/postgres#37)
+      - ./volumes/postgres:/var/lib/postgresql
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'pg_isready -U ${POSTGRES_USER:-duplicatus} -d ${POSTGRES_DB:-duplicatus}',
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  migrate:
+    build: .
+    profiles: ['polling', 'webhook', 'scheduler', 'migrate']
+    command: ['python', '-m', 'duplicatus.composites.infra.db.migrate']
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: 'no'
+
+  bot-longpolling:
+    build: .
+    profiles: ['polling']
+    command: ['python', '-m', 'duplicatus.composites.interfaces.telegram_longpolling']
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  bot-webhook:
+    build: .
+    profiles: ['webhook']
+    command: ['python', '-m', 'duplicatus.composites.interfaces.telegram_webhook']
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db
+    ports:
+      - '127.0.0.1:${WEBHOOK_PORT:-8080}:8080'
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  scheduler:
+    build: .
+    profiles: ['scheduler']
+    command: ['python', '-m', 'duplicatus.composites.interfaces.bot_scheduler']
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  # Опция режима вебхука на VPS: TLS-терминация и автоматические сертификаты
+  # Let's Encrypt. Требует домен в deploy/Caddyfile (появится на этапе 4).
+  caddy:
+    image: caddy:2-alpine
+    profiles: ['webhook-tls']
+    ports:
+      - '80:80'
+      - '443:443'
+    volumes:
+      - ./volumes/caddy:/data
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on:
+      - bot-webhook
+    restart: unless-stopped

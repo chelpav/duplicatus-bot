@@ -1,0 +1,5 @@
+# Пример прокси для режима вебхука с автоматическим TLS (профиль webhook-tls).
+# Заменить bot.example.ru на свой домен; сертификат Let's Encrypt получит caddy.
+bot.example.ru {
+	reverse_proxy bot-webhook:8080
+}

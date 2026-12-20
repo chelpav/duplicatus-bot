@@ -1,0 +1,15 @@
+{# sql/aggregates/messages/find.sql.tmpl #}
+{% import 'aggregates/messages/criteria.sql.tmpl' as macros %}
+SELECT
+    m.inner_id   AS Message__inner_id,
+    m.chat_id    AS Message__chat_id,
+    m.message_id AS Message__message_id,
+    m.tag        AS Message__tag,
+    m.box        AS Message__box,
+    m.text       AS Message__text,
+    m.sent_at    AS Message__sent_at,
+    m.date       AS Message__date,
+    m.parcels    AS Message__parcels
+FROM duplicatus.messages m
+WHERE {{ traverse(criteria, macros) | safe }}
+ORDER BY m.inner_id;

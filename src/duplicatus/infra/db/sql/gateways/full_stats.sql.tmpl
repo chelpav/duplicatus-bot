@@ -1,0 +1,10 @@
+{# sql/gateways/full_stats.sql.tmpl #}
+SELECT
+    m.tag  AS FullStatsRow__tag,
+    m.box  AS FullStatsRow__box,
+    m.date AS FullStatsRow__date
+FROM duplicatus.messages m
+WHERE m.chat_id = {{ chat_id }}
+    AND m.date > {{ since }}
+    {% if tag %}AND m.tag = {{ tag }}{% endif %}
+ORDER BY m.tag, m.box, m.date, m.inner_id;

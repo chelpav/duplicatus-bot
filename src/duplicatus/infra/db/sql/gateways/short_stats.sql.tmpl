@@ -1,0 +1,17 @@
+{# sql/gateways/short_stats.sql.tmpl #}
+{# Подпись строки (as-is): по тэгу - номер бокса, по боксу - тэг, по обоим - без подписи. #}
+SELECT
+    {% if tag and box is not none %}
+        CAST(NULL AS VARCHAR) AS ShortStatsRow__label,
+    {% elif tag %}
+        CAST(m.box AS VARCHAR) AS ShortStatsRow__label,
+    {% else %}
+        m.tag AS ShortStatsRow__label,
+    {% endif %}
+    m.date AS ShortStatsRow__date
+FROM duplicatus.messages m
+WHERE m.chat_id = {{ chat_id }}
+    AND m.date > {{ since }}
+    {% if tag %}AND m.tag = {{ tag }}{% endif %}
+    {% if box is not none %}AND m.box = {{ box }}{% endif %}
+ORDER BY m.date DESC, m.inner_id DESC;

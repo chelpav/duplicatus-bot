@@ -1,0 +1,12 @@
+{# sql/gateways/parcels.sql.tmpl #}
+SELECT
+    m.tag     AS ParcelsRow__tag,
+    m.box     AS ParcelsRow__box,
+    m.date    AS ParcelsRow__date,
+    m.parcels AS ParcelsRow__parcels
+FROM duplicatus.messages m
+WHERE m.chat_id = {{ chat_id }}
+    AND m.date > {{ since }}
+    AND array_length(m.parcels, 1) > 0
+    {% if tag %}AND m.tag = {{ tag }}{% endif %}
+ORDER BY m.tag, m.date, m.box, m.inner_id;

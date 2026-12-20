@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# Инструменты
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Окружение и секреты (.env не публикуется никогда)
+.env
+.venv/
+venv/
+
+# Docker: внешний вольюм Postgres и бэкапы (не в git)
+volumes/
+backups/
