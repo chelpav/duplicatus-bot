@@ -9,6 +9,7 @@ import pytest
 from duplicatus.app.domain.message import Message, MessagesRepo
 from duplicatus.infra.db.constants import DbEngine
 from duplicatus.infra.db.gateways.annulation import PgAnnulationGateway
+from duplicatus.infra.db.gateways.daily_annulations import PgDailyAnnulationsGateway
 from duplicatus.infra.db.gateways.full_stats import PgFullStatsGateway
 from duplicatus.infra.db.gateways.messages import PgMessagesGateway
 from duplicatus.infra.db.gateways.parcels import PgParcelsGateway
@@ -50,6 +51,13 @@ def pg_messages_gateway(db_engine: DbEngine) -> PgMessagesGateway:
 @pytest.fixture
 def pg_annulation_gateway(db_engine: DbEngine) -> PgAnnulationGateway:
     return PgAnnulationGateway(db=db_engine)
+
+
+@pytest.fixture
+def pg_daily_annulations_gateway(
+    db_engine: DbEngine,
+) -> PgDailyAnnulationsGateway:
+    return PgDailyAnnulationsGateway(db=db_engine)
 
 
 @pytest.fixture

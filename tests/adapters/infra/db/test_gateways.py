@@ -5,6 +5,7 @@ from datetime import date
 
 from duplicatus.app.domain.message import Message
 from duplicatus.infra.db.gateways.annulation import PgAnnulationGateway
+from duplicatus.infra.db.gateways.daily_annulations import PgDailyAnnulationsGateway
 from duplicatus.infra.db.gateways.full_stats import PgFullStatsGateway
 from duplicatus.infra.db.gateways.messages import PgMessagesGateway
 from duplicatus.infra.db.gateways.parcels import PgParcelsGateway
@@ -129,4 +130,28 @@ def test_annulation_rows_by_date_and_tags(
     )
     assert [(row.tag, row.parcels) for row in rows] == [
         ('#испорчен', ['12345678-1234-56'])
+    ]
+
+
+def test_daily_annulation_row_without_box_is_included(
+    pg_daily_annulations_gateway: PgDailyAnnulationsGateway,
+    messages_factory: Callable[..., Message],
+    chat_id: int,
+) -> None:
+    """Паритет со старым ботом: «#физдубль 38495161-0043-5» без постомата
+    попадает в ежедневный отчёт — он фильтрует по тэгу и дате, не по боксам."""
+    messages_factory(
+        1,
+        tag='#физдубль',
+        day=date(2026, 12, 20),
+        box=None,
+        parcels=['38495161-0043-5'],
+    )
+    rows = pg_daily_annulations_gateway.rows(
+        chat_id=chat_id,
+        on_date=date(2026, 12, 20),
+        tags=['#испорчен', '#физдубль'],
+    )
+    assert [(row.tag, row.parcels) for row in rows] == [
+        ('#физдубль', ['38495161-0043-5'])
     ]
