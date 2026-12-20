@@ -170,6 +170,7 @@ ignored_imports = [
     "duplicatus.app.** -> enum",
     "duplicatus.app.** -> logging",
     "duplicatus.app.** -> typing",
+    "duplicatus.app.** -> zoneinfo",  # таймзона дня отчёта аннуляций (граница 20:00)
     "duplicatus.app.** -> classic.signals",
     "duplicatus.app.** -> classic.signals.**",
     # критерии и парсинг текста ереси — привилегия домена; остальному app запрещены

@@ -4,7 +4,8 @@ import logging
 from abc import ABC, abstractmethod
 from collections.abc import Sequence
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
 
 from duplicatus.app.answers import AnswerFlavor, FileAnswer, TextAnswer
 from duplicatus.app.commands.messenger import Messenger
@@ -38,20 +39,24 @@ class DailyAnnulationsGateway(ABC):
 
 
 class SendDailyAnnulation:
-    """Аннуляции за сегодня файлом xlsx в чат; пустой день — сообщение об этом."""
+    """Аннуляции за закрывшийся день файлом xlsx в чат; пустой день — сообщение."""
 
     def __init__(
         self,
         gateway: DailyAnnulationsGateway,
         messenger: Messenger,
         logger: logging.Logger,
+        tz: ZoneInfo,
     ) -> None:
         self._gateway = gateway
         self._messenger = messenger
         self._logger = logger
+        self._tz = tz
 
     def run(self, params: SendDailyAnnulationParams) -> None:
-        on_date = date.today()
+        # день отчёта — в таймзоне сообщений, а не сервера: граница 20:00
+        # должна совпадать на любой машине
+        on_date = datetime.now(self._tz).date()
         rows = self._gateway.rows(
             chat_id=params.chat_id, on_date=on_date, tags=ANNULATION_TAGS
         )

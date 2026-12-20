@@ -9,8 +9,8 @@ class BotSchedulerSettings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix='BOT_')
 
     CHAT_ID: int
-    ANNULATION_CRON: str = '0 9 * * *'
-    EVERYDAY_CRON: str = '0 10 * * *'
+    ANNULATION_CRON: str = '0 20 * * *'
+    EVERYDAY_CRON: str = '0 13 * * *'
     TZ: str = 'Europe/Moscow'
 
 

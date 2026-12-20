@@ -30,6 +30,16 @@ if TYPE_CHECKING:
 # День, на котором замораживается время: отчёты детерминированы в любое время суток.
 FROZEN_DAY = date(2026, 12, 20)
 
+# Полдень Москвы: дата отчёта не зависит от таймзоны машины, где идут тесты.
+FROZEN_MOMENT = datetime(
+    FROZEN_DAY.year,
+    FROZEN_DAY.month,
+    FROZEN_DAY.day,
+    12,
+    0,
+    tzinfo=ZoneInfo('Europe/Moscow'),
+)
+
 # Тот же секрет, что в фикстуре test_env.
 SECRET = 'e2e-secret'
 
@@ -86,9 +96,7 @@ def test_daily_annulation_sends_file(
         response = _post(webhook, _annulation(chat_id, tag, box, _sent_for(FROZEN_DAY)))
         assert response.status_code == 200
     before = len(telegram_stub.calls)
-    with freeze_time(
-        datetime(FROZEN_DAY.year, FROZEN_DAY.month, FROZEN_DAY.day, 12, 0)
-    ):
+    with freeze_time(FROZEN_MOMENT):
         send_daily_annulation.run(SendDailyAnnulationParams(chat_id=chat_id))
     calls = telegram_stub.calls[before:]
     assert [call.method for call in calls] == [
@@ -107,9 +115,7 @@ def test_daily_annulation_empty_day_answers_message(
     chat_id: int,
 ) -> None:
     before = len(telegram_stub.calls)
-    with freeze_time(
-        datetime(FROZEN_DAY.year, FROZEN_DAY.month, FROZEN_DAY.day, 12, 0)
-    ):
+    with freeze_time(FROZEN_MOMENT):
         send_daily_annulation.run(SendDailyAnnulationParams(chat_id=chat_id))
     calls = telegram_stub.calls[before:]
     assert [call.method for call in calls] == ['sendMessage']
