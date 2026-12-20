@@ -2,7 +2,7 @@
 {% macro heresy_repeat(criteria) -%}
     m.chat_id = {{ criteria.chat_id }}
     AND m.tag = {{ criteria.tag }}
-    AND {{ criteria.box }} IS NOT NULL
+    AND m.box IS NOT NULL
     AND m.box = {{ criteria.box }}
     AND m.date > {{ criteria.since }}
 {%- endmacro %}

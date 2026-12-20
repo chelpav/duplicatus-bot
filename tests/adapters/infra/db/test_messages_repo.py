@@ -87,6 +87,24 @@ def test_save_invalid_aggregate_writes_nothing(
     assert _rows_count(raw_db, chat_id) == 0
 
 
+def test_find_without_box_matches_nothing(
+    any_messages_repo: MessagesRepo, chat_id: int, db_engine: DbEngine
+) -> None:
+    """Регрессия: критерий без бокса молча даёт пусто, а не роняет SQL.
+
+    {{ param }} IS NOT NULL с None-параметром не даёт Postgres вывести тип
+    («could not determine data type»), поэтому гвард — на колонку, не на параметр.
+    """
+    with db_engine.transaction():
+        any_messages_repo.save(_message(chat_id, 1))
+    found = any_messages_repo.find(
+        Message.heresy_repeat(
+            chat_id=chat_id, tag='#ересь', box=None, since=date(2026, 1, 1)
+        )
+    )
+    assert found == []
+
+
 def test_criteria_combinations_match_domain(
     pg_messages_repo: PgMessagesRepo,
     messages_factory: Callable[..., Message],

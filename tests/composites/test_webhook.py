@@ -119,6 +119,38 @@ def test_heresy_repeat_warns_in_chat(
     )
 
 
+def test_heresy_without_box_is_saved_silently(
+    webhook: testing.TestClient,
+    telegram_stub: TelegramStub,
+    raw_db: DbEngine,
+    cleanup_chat: int,
+) -> None:
+    """Регрессия живого прогона: ересь без постомата записывается, не падая.
+
+    Тег без цифр после него -> box None; до фикса критерия такой поиск ронял
+    SQL ошибкой «could not determine data type of parameter $3».
+    """
+    chat_id = cleanup_chat
+    before = len(telegram_stub.calls)
+    response = _post(
+        webhook,
+        _update(
+            chat_id,
+            '#ересь тайник',
+            [{'type': 'hashtag', 'offset': 0, 'length': 6}],
+        ),
+    )
+    assert response.status_code == 200
+    count = raw_db.query(
+        'SELECT COUNT(*) FROM duplicatus.messages WHERE chat_id = %(chat_id)s',
+        static=True,
+    ).scalar(chat_id=chat_id)
+    assert isinstance(count, int)
+    assert count == 1
+    # без постомата нет и повтора: бот молчит
+    assert len(telegram_stub.calls) == before
+
+
 def test_wrong_secret_is_forbidden(
     webhook: testing.TestClient, cleanup_chat: int
 ) -> None:
