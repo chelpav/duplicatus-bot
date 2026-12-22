@@ -1,0 +1,37 @@
+# Автодеплой: push в main -> воркер GitHub заходит на VPS по SSH-ключу.
+# Ключ на сервере ограничен forced-command: им можно только запустить
+# `sh run/update.sh` (см. authorized_keys на сервере). IP и хост-ключ
+# сервера лежат в секретах репозитория, публичный workflow их не раскрывает.
+name: deploy
+
+on:
+  push:
+    branches: [main]
+
+# деплои не должны накладываться друг на друга
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Обновить приложение на VPS
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          printf '%s\n' "$KEY" > /tmp/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > /tmp/known_hosts
+          chmod 600 /tmp/deploy_key /tmp/known_hosts
+          ssh -i /tmp/deploy_key \
+              -o UserKnownHostsFile=/tmp/known_hosts \
+              -o IdentitiesOnly=yes \
+              -o ConnectTimeout=30 \
+              pavel@"$HOST" true
