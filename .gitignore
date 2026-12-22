@@ -14,6 +14,7 @@ build/
 .env
 secrets.env
 secrets*.env
+SERVER.md
 .venv/
 venv/
 
