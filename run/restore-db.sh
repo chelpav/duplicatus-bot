@@ -7,9 +7,12 @@ if [ "$#" -ne 1 ]; then
     echo "использование: $0 <файл дампа>" >&2
     exit 2
 fi
-if [ -f .env ]; then set -a; . ./.env; set +a; fi
-DB_USER="${POSTGRES_USER:-duplicatus}"
-DB_NAME="${POSTGRES_DB:-duplicatus}"
+# .env разбираем построчно, а не «. ./.env»: в значениях есть пробелы
+# (cron-расписания), которые POSIX-shell исполняет как команду.
+DB_USER="$(sed -n 's/^POSTGRES_USER=//p' .env 2>/dev/null | tail -1)"
+DB_USER="${DB_USER:-duplicatus}"
+DB_NAME="$(sed -n 's/^POSTGRES_DB=//p' .env 2>/dev/null | tail -1)"
+DB_NAME="${DB_NAME:-duplicatus}"
 docker compose exec -T db dropdb -U "$DB_USER" --if-exists "$DB_NAME"
 docker compose exec -T db createdb -U "$DB_USER" "$DB_NAME"
 docker compose exec -T db pg_restore -U "$DB_USER" -d "$DB_NAME" --no-owner "$1"
