@@ -8,3 +8,5 @@ branch="${1:-main}"
 git fetch origin
 git reset --hard "origin/$branch"
 sh run/run-longpolling.sh
+# убрать слои от прошлых сборок (диск VPS маленький)
+docker image prune -f >/dev/null
