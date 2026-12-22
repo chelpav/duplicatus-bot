@@ -12,6 +12,8 @@ build/
 
 # Окружение и секреты (.env не публикуется никогда)
 .env
+secrets.env
+secrets*.env
 .venv/
 venv/
 
