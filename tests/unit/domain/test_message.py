@@ -87,37 +87,37 @@ def test_parse_digits_only_message_keeps_rest_empty() -> None:
     assert message.text == ''
 
 
-def test_annulation_tag_after_20_shifts_to_next_day() -> None:
-    """Граница отчёта — 20:00 (пожелание владельца): дальше — следующий день."""
+def test_annulation_tag_after_16_shifts_to_next_day() -> None:
+    """Граница отчёта — 16:00 (пожелание владельца): дальше — следующий день."""
     message = Message.parse(
         chat_id=CHAT_ID,
         message_id=1,
         tag='#испорчен',
-        sent_at=datetime(2026, 12, 20, 20, 1, tzinfo=UTC),
+        sent_at=datetime(2026, 12, 20, 16, 1, tzinfo=UTC),
         text_after_tag=' 9854',
     )
     assert message.date == date(2026, 12, 21)
     assert message.is_annulation()
 
 
-def test_annulation_tag_at_20_exactly_shifts_to_next_day() -> None:
-    """Ровно 20:00 — уже «дальше»: 20:00 + 4 часа = полночь следующего дня."""
+def test_annulation_tag_at_16_exactly_shifts_to_next_day() -> None:
+    """Ровно 16:00 — уже «дальше»: 16:00 + 8 часов = полночь следующего дня."""
     message = Message.parse(
         chat_id=CHAT_ID,
         message_id=1,
         tag='#испорчен',
-        sent_at=datetime(2026, 12, 20, 20, 0, tzinfo=UTC),
+        sent_at=datetime(2026, 12, 20, 16, 0, tzinfo=UTC),
         text_after_tag=' 9854',
     )
     assert message.date == date(2026, 12, 21)
 
 
-def test_annulation_tag_before_20_keeps_same_day() -> None:
+def test_annulation_tag_before_16_keeps_same_day() -> None:
     message = Message.parse(
         chat_id=CHAT_ID,
         message_id=1,
         tag='#испорчен',
-        sent_at=datetime(2026, 12, 20, 19, 59, tzinfo=UTC),
+        sent_at=datetime(2026, 12, 20, 15, 59, tzinfo=UTC),
         text_after_tag=' 9854',
     )
     assert message.date == date(2026, 12, 20)

@@ -54,7 +54,7 @@ class SendDailyAnnulation:
         self._tz = tz
 
     def run(self, params: SendDailyAnnulationParams) -> None:
-        # день отчёта — в таймзоне сообщений, а не сервера: граница 20:00
+        # день отчёта — в таймзоне сообщений, а не сервера: граница 16:00
         # должна совпадать на любой машине
         on_date = datetime.now(self._tz).date()
         rows = self._gateway.rows(
