@@ -21,3 +21,6 @@ venv/
 # Docker: внешний вольюм Postgres и бэкапы (не в git)
 volumes/
 backups/
+
+# Локальная конфигурация Serena (агентный инструмент)
+.serena/
